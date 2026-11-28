@@ -1,0 +1,15 @@
+// runtime_error.mini - passes every earlier phase, then fails while running.
+//
+// The scanner, the parser and the checker all accept this program. The
+// checker knows that count / divisor has two int operands, which is
+// allowed; it cannot know that divisor will be zero. Only Phase 4 finds
+// out, and only at the moment the division happens.
+int count = 10;
+int divisor = 5;
+print "Dividing:";
+print count / divisor;
+divisor = divisor - 5;
+print "Dividing again:";
+print count / divisor;
+print "This line is never reached";
+return 0;
