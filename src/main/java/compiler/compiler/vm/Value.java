@@ -1,22 +1,24 @@
-
 package compiler.vm;
 
 /**
  * A value while the program is running.
  *
- * Phase 4 runtime value representation.
+ * Phase 3 worked out TYPES without ever holding a value. This class holds
+ * the actual numbers and text, and does the arithmetic. The four kinds
+ * match the Phase 3 types that can reach the machine: int, float, string
+ * and bool.
+ *
+ * An int and a float mixed in one operation give a float, the same rule
+ * the checker used. Division or remainder by zero is a runtime error,
+ * because the checker cannot know in advance that the divisor is zero.
+ *
  */
 public final class Value {
 
-    public enum Kind {
-        INT, FLOAT, STRING, BOOL
-    }
+    public enum Kind { INT, FLOAT, STRING, BOOL }
 
-    public static final Value TRUE =
-            new Value(Kind.BOOL, 0, 0, null, true);
-
-    public static final Value FALSE =
-            new Value(Kind.BOOL, 0, 0, null, false);
+    public static final Value TRUE = new Value(Kind.BOOL, 0, 0, null, true);
+    public static final Value FALSE = new Value(Kind.BOOL, 0, 0, null, false);
 
     private final Kind kind;
     private final long intValue;
@@ -80,88 +82,163 @@ public final class Value {
         return boolValue;
     }
 
-}
+    // ---- arithmetic ----------------------------------------------------
 
-
-// ---- arithmetic ----------------------------------------------------
-
-public Value add(Value other) {
-    if (kind == Kind.STRING && other.kind == Kind.STRING) {
-        return ofString(stringValue + other.stringValue);
+    public Value add(Value other) {
+        if (kind == Kind.STRING && other.kind == Kind.STRING) {
+            return ofString(stringValue + other.stringValue);
+        }
+        return arithmetic(other, "+");
     }
-    return arithmetic(other, "+");
-}
 
-public Value subtract(Value other) {
-    return arithmetic(other, "-");
-}
-
-public Value multiply(Value other) {
-    return arithmetic(other, "*");
-}
-
-public Value divide(Value other) {
-    requireZeroSafe(other, "divide by zero");
-    return arithmetic(other, "/");
-}
-
-public Value remainder(Value other) {
-    requireZeroSafe(other, "remainder by zero");
-    return arithmetic(other, "%");
-}
-
-public Value negate() {
-    if (kind == Kind.INT) {
-        return ofInt(-intValue);
+    public Value subtract(Value other) {
+        return arithmetic(other, "-");
     }
-    require(kind == Kind.FLOAT, "cannot negate a " + kind);
-    return ofFloat(-floatValue);
-}
 
-public Value not() {
-    return ofBool(!asBool());
-}
+    public Value multiply(Value other) {
+        return arithmetic(other, "*");
+    }
 
-// ---- helpers ---------------------------------------------------------
+    public Value divide(Value other) {
+        requireZeroSafe(other, "divide by zero");
+        return arithmetic(other, "/");
+    }
 
-/** Both ints give an int; any float gives a float. */
-private Value arithmetic(Value other, String operator) {
-    require(isNumeric() && other.isNumeric(),
-            "cannot use '" + operator + "' with " + kind + " and " + other.kind);
+    public Value remainder(Value other) {
+        requireZeroSafe(other, "remainder by zero");
+        return arithmetic(other, "%");
+    }
 
-    if (kind == Kind.INT && other.kind == Kind.INT) {
-        long a = intValue;
-        long b = other.intValue;
+    public Value negate() {
+        if (kind == Kind.INT) {
+            return ofInt(-intValue);
+        }
+        require(kind == Kind.FLOAT, "cannot negate a " + kind);
+        return ofFloat(-floatValue);
+    }
 
+    public Value not() {
+        return ofBool(!asBool());
+    }
+
+    // ---- comparison -----------------------------------------------------
+
+    public Value lessThan(Value other) {
+        return ofBool(compareNumbers(other) < 0);
+    }
+
+    public Value lessOrEqual(Value other) {
+        return ofBool(compareNumbers(other) <= 0);
+    }
+
+    public Value greaterThan(Value other) {
+        return ofBool(compareNumbers(other) > 0);
+    }
+
+    public Value greaterOrEqual(Value other) {
+        return ofBool(compareNumbers(other) >= 0);
+    }
+
+    public Value equalTo(Value other) {
+        return ofBool(isEqual(other));
+    }
+
+    public Value notEqualTo(Value other) {
+        return ofBool(!isEqual(other));
+    }
+
+    private boolean isEqual(Value other) {
+        if (isNumeric() && other.isNumeric()) {
+            return asNumber() == other.asNumber();
+        }
+        if (kind != other.kind) {
+            return false;
+        }
+        if (kind == Kind.STRING) {
+            return stringValue.equals(other.stringValue);
+        }
+        return boolValue == other.boolValue;
+    }
+
+    private int compareNumbers(Value other) {
+        require(isNumeric() && other.isNumeric(),
+                "cannot compare " + kind + " with " + other.kind);
+        return Double.compare(asNumber(), other.asNumber());
+    }
+
+    // ---- helpers ---------------------------------------------------------
+
+    /** Both ints give an int; any float gives a float. */
+    private Value arithmetic(Value other, String operator) {
+        require(isNumeric() && other.isNumeric(),
+                "cannot use '" + operator + "' with " + kind + " and " + other.kind);
+
+        if (kind == Kind.INT && other.kind == Kind.INT) {
+            long a = intValue;
+            long b = other.intValue;
+            switch (operator) {
+                case "+": return ofInt(a + b);
+                case "-": return ofInt(a - b);
+                case "*": return ofInt(a * b);
+                case "/": return ofInt(a / b);
+                default:  return ofInt(a % b);
+            }
+        }
+        double a = asNumber();
+        double b = other.asNumber();
         switch (operator) {
-            case "+": return ofInt(a + b);
-            case "-": return ofInt(a - b);
-            case "*": return ofInt(a * b);
-            case "/": return ofInt(a / b);
-            default:  return ofInt(a % b);
+            case "+": return ofFloat(a + b);
+            case "-": return ofFloat(a - b);
+            case "*": return ofFloat(a * b);
+            case "/": return ofFloat(a / b);
+            default:  return ofFloat(a % b);
         }
     }
 
-    double a = asNumber();
-    double b = other.asNumber();
-
-    switch (operator) {
-        case "+": return ofFloat(a + b);
-        case "-": return ofFloat(a - b);
-        case "*": return ofFloat(a * b);
-        case "/": return ofFloat(a / b);
-        default:  return ofFloat(a % b);
+    private void requireZeroSafe(Value other, String message) {
+        if (other.isNumeric() && other.asNumber() == 0) {
+            throw new VmException(message);
+        }
     }
-}
 
-private void requireZeroSafe(Value other, String message) {
-    if (other.isNumeric() && other.asNumber() == 0) {
-        throw new VmException(message);
+    private static void require(boolean condition, String message) {
+        if (!condition) {
+            throw new VmException(message);
+        }
     }
-}
 
-private static void require(boolean condition, String message) {
-    if (!condition) {
-        throw new VmException(message);
+    /** How the value appears when the program prints it. */
+    @Override
+    public String toString() {
+        switch (kind) {
+            case INT:    return Long.toString(intValue);
+            case FLOAT:  return formatFloat(floatValue);
+            case STRING: return stringValue;
+            default:     return Boolean.toString(boolValue);
+        }
+    }
+
+    /** 2.0 prints as "2.0", not "2.0000000001" or "2". */
+    private static String formatFloat(double value) {
+        if (value == Math.rint(value) && !Double.isInfinite(value)) {
+            return String.format("%.1f", value);
+        }
+        return Double.toString(value);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Value value)) {
+            return false;
+        }
+        return kind == value.kind && isEqual(value);
+    }
+
+    @Override
+    public int hashCode() {
+        return toString().hashCode() * 31 + kind.hashCode();
     }
 }
