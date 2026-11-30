@@ -29,4 +29,41 @@ class ValueTest {
         assertFalse(Value.ofString("1").isNumeric());
         assertFalse(Value.ofBool(true).isNumeric());
     }
+
+    @Test
+    void twoIntsGiveAnInt() {
+        assertEquals(Value.ofInt(7), Value.ofInt(3).add(Value.ofInt(4)));
+
+        assertEquals(Value.ofInt(2), Value.ofInt(7).divide(Value.ofInt(3)),
+                "integer division throws the remainder away");
+
+        assertEquals(Value.ofInt(1), Value.ofInt(7).remainder(Value.ofInt(3)));
+    }
+
+    @Test
+    void anyFloatMakesTheAnswerAFloat() {
+        assertEquals(Value.ofFloat(5.5),
+                Value.ofInt(2).add(Value.ofFloat(3.5)));
+
+        assertEquals(Value.ofFloat(7.0),
+                Value.ofFloat(3.5).multiply(Value.ofInt(2)));
+    }
+
+    @Test
+    void plusJoinsTwoStrings() {
+        assertEquals(Value.ofString("abc"),
+                Value.ofString("ab").add(Value.ofString("c")));
+    }
+
+    @Test
+    void negateAndNot() {
+        assertEquals(Value.ofInt(-4), Value.ofInt(4).negate());
+
+        assertEquals(Value.ofFloat(-1.5),
+                Value.ofFloat(1.5).negate());
+
+        assertEquals(Value.ofBool(false),
+                Value.ofBool(true).not());
+    }
+
 }
