@@ -66,4 +66,65 @@ class ValueTest {
                 Value.ofBool(true).not());
     }
 
+    @Test
+    void comparisonsGiveBools() {
+        assertTrue(Value.ofInt(1).lessThan(Value.ofInt(2)).asBool());
+
+        assertTrue(Value.ofInt(2).lessOrEqual(Value.ofInt(2)).asBool());
+
+        assertTrue(Value.ofInt(3).greaterThan(Value.ofInt(2)).asBool());
+
+        assertTrue(Value.ofInt(2).greaterOrEqual(Value.ofInt(2)).asBool());
+
+        assertFalse(Value.ofInt(2).lessThan(Value.ofInt(2)).asBool());
+    }
+
+    @Test
+    void anIntAndAFloatCompareByValue() {
+        assertTrue(Value.ofInt(2).equalTo(Value.ofFloat(2.0)).asBool());
+
+        assertTrue(Value.ofInt(1).lessThan(Value.ofFloat(1.5)).asBool());
+    }
+
+    @Test
+    void equalityWorksForStringsAndBools() {
+        assertTrue(Value.ofString("a").equalTo(Value.ofString("a")).asBool());
+
+        assertTrue(Value.ofString("a").notEqualTo(Value.ofString("b")).asBool());
+
+        assertTrue(Value.ofBool(true).equalTo(Value.ofBool(true)).asBool());
+    }
+
+    @Test
+    void valuesOfDifferentKindsAreNotEqual() {
+        assertFalse(Value.ofString("1").equalTo(Value.ofInt(1)).asBool());
+    }
+
+    @Test
+    void dividingByZeroIsARuntimeError() {
+        VmException error = assertThrows(VmException.class,
+                () -> Value.ofInt(1).divide(Value.ofInt(0)));
+
+        assertEquals("divide by zero", error.getMessage());
+
+        assertThrows(VmException.class,
+                () -> Value.ofInt(1).remainder(Value.ofInt(0)));
+    }
+
+    @Test
+    void usingTheWrongKindIsARuntimeError() {
+        assertThrows(VmException.class,
+                () -> Value.ofString("a").subtract(Value.ofInt(1)));
+
+        assertThrows(VmException.class,
+                () -> Value.ofBool(true).asInt());
+
+        assertThrows(VmException.class,
+                () -> Value.ofInt(1).asBool());
+
+        assertThrows(VmException.class,
+                () -> Value.ofString("a").lessThan(Value.ofString("b")));
+    }
+
+
 }
