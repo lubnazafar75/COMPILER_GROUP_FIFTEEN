@@ -81,3 +81,87 @@ public final class Value {
     }
 
 }
+
+
+// ---- arithmetic ----------------------------------------------------
+
+public Value add(Value other) {
+    if (kind == Kind.STRING && other.kind == Kind.STRING) {
+        return ofString(stringValue + other.stringValue);
+    }
+    return arithmetic(other, "+");
+}
+
+public Value subtract(Value other) {
+    return arithmetic(other, "-");
+}
+
+public Value multiply(Value other) {
+    return arithmetic(other, "*");
+}
+
+public Value divide(Value other) {
+    requireZeroSafe(other, "divide by zero");
+    return arithmetic(other, "/");
+}
+
+public Value remainder(Value other) {
+    requireZeroSafe(other, "remainder by zero");
+    return arithmetic(other, "%");
+}
+
+public Value negate() {
+    if (kind == Kind.INT) {
+        return ofInt(-intValue);
+    }
+    require(kind == Kind.FLOAT, "cannot negate a " + kind);
+    return ofFloat(-floatValue);
+}
+
+public Value not() {
+    return ofBool(!asBool());
+}
+
+// ---- helpers ---------------------------------------------------------
+
+/** Both ints give an int; any float gives a float. */
+private Value arithmetic(Value other, String operator) {
+    require(isNumeric() && other.isNumeric(),
+            "cannot use '" + operator + "' with " + kind + " and " + other.kind);
+
+    if (kind == Kind.INT && other.kind == Kind.INT) {
+        long a = intValue;
+        long b = other.intValue;
+
+        switch (operator) {
+            case "+": return ofInt(a + b);
+            case "-": return ofInt(a - b);
+            case "*": return ofInt(a * b);
+            case "/": return ofInt(a / b);
+            default:  return ofInt(a % b);
+        }
+    }
+
+    double a = asNumber();
+    double b = other.asNumber();
+
+    switch (operator) {
+        case "+": return ofFloat(a + b);
+        case "-": return ofFloat(a - b);
+        case "*": return ofFloat(a * b);
+        case "/": return ofFloat(a / b);
+        default:  return ofFloat(a % b);
+    }
+}
+
+private void requireZeroSafe(Value other, String message) {
+    if (other.isNumeric() && other.asNumber() == 0) {
+        throw new VmException(message);
+    }
+}
+
+private static void require(boolean condition, String message) {
+    if (!condition) {
+        throw new VmException(message);
+    }
+}
