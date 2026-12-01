@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * HAD to change the commit message to help my team understand
  * Runs a VmProgram.
  *
  * The machine holds three things:
