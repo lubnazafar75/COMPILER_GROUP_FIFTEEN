@@ -1,0 +1,19 @@
+// codegen_demo.mini - a program that actually runs.
+// Reads a number and adds up every number from it down to 1,
+// then reports whether the total came out even or odd.
+int n;
+int total = 0;
+string label = "Sum = ";
+input n;
+while (n > 0) {
+    total = total + n;
+    n = n - 1;
+}
+print label;
+print total;
+if (total % 2 == 0) {
+    print "The total is even";
+} else {
+    print "The total is odd";
+}
+return total;
