@@ -17,6 +17,7 @@ import compiler.util.TokenPrinter;
 import compiler.vm.VmProgram;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -31,9 +32,10 @@ public final class Main {
     public static final int IO_ERROR = 3;
     public static final int SYNTAX_ERRORS = 4;
     public static final int SEMANTIC_ERRORS = 5;
+    public static final int RUNTIME_ERROR = 6;
 
     private static final List<String> MODES =
-            List.of("--tokens", "--ast", "--check", "--ir", "--asm");
+            List.of("--tokens", "--ast", "--check", "--ir", "--asm", "--run");
 
     public static void main(String[] args) {
         System.exit(run(args, System.out, System.err));
@@ -114,6 +116,14 @@ public final class Main {
         // Phase 4: intermediate representation
         IrProgram ir = new IrGenerator().generate(program);
 
+        if (mode.equals("--ir")) {
+            out.print(IrPrinter.print(ir));
+            out.println("Generated " + ir.size()
+                    + " three-address instruction(s).");
+            return OK;
+        }
+
+        // Phase 4: assembly output
         if (mode.equals("--asm")) {
             VmProgram machineCode = Backend.compile(ir);
             out.print(AsmPrinter.print(machineCode));
@@ -122,10 +132,20 @@ public final class Main {
             return OK;
         }
 
-        // Display intermediate representation
-        out.print(IrPrinter.print(ir));
-        out.println("Generated " + ir.size()
-                + " three-address instruction(s).");
+        // Phase 4: program execution
+        if (mode.equals("--run")) {
+            try {
+                Backend.run(
+                        ir,
+                        out,
+                        new InputStreamReader(System.in, StandardCharsets.UTF_8)
+                );
+                return OK;
+            } catch (RuntimeException e) {
+                err.println("Runtime error: " + e.getMessage());
+                return RUNTIME_ERROR;
+            }
+        }
 
         return OK;
     }
@@ -156,5 +176,6 @@ public final class Main {
         err.println("       java -jar compiler-group-fifteen.jar --check  <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --ir     <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --asm    <file.mini>");
+        err.println("       java -jar compiler-group-fifteen.jar --run    <file.mini>");
     }
 }
