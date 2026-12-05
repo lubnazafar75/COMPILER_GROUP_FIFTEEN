@@ -2,6 +2,7 @@
 package compiler;
 
 import compiler.ast.Program;
+import compiler.codegen.Backend;
 import compiler.error.ErrorReporter;
 import compiler.ir.IrGenerator;
 import compiler.ir.IrProgram;
@@ -9,9 +10,11 @@ import compiler.lexer.Lexer;
 import compiler.lexer.Token;
 import compiler.parser.Parser;
 import compiler.semantic.SemanticAnalyzer;
+import compiler.util.AsmPrinter;
 import compiler.util.AstPrinter;
 import compiler.util.IrPrinter;
 import compiler.util.TokenPrinter;
+import compiler.vm.VmProgram;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -30,7 +33,7 @@ public final class Main {
     public static final int SEMANTIC_ERRORS = 5;
 
     private static final List<String> MODES =
-            List.of("--tokens", "--ast", "--check", "--ir");
+            List.of("--tokens", "--ast", "--check", "--ir", "--asm");
 
     public static void main(String[] args) {
         System.exit(run(args, System.out, System.err));
@@ -108,8 +111,18 @@ public final class Main {
             return OK;
         }
 
-        // Phase 3: intermediate representation
+        // Phase 4: intermediate representation
         IrProgram ir = new IrGenerator().generate(program);
+
+        if (mode.equals("--asm")) {
+            VmProgram machineCode = Backend.compile(ir);
+            out.print(AsmPrinter.print(machineCode));
+            out.println("Generated " + machineCode.size()
+                    + " machine instruction(s).");
+            return OK;
+        }
+
+        // Display intermediate representation
         out.print(IrPrinter.print(ir));
         out.println("Generated " + ir.size()
                 + " three-address instruction(s).");
@@ -142,5 +155,6 @@ public final class Main {
         err.println("       java -jar compiler-group-fifteen.jar --ast    <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --check  <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --ir     <file.mini>");
+        err.println("       java -jar compiler-group-fifteen.jar --asm    <file.mini>");
     }
 }
