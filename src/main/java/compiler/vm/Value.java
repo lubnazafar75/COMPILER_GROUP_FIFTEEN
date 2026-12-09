@@ -12,6 +12,7 @@ package compiler.vm;
  * the checker used. Division or remainder by zero is a runtime error,
  * because the checker cannot know in advance that the divisor is zero.
  *
+ * Owner: Baria Mahmood (0169)
  */
 public final class Value {
 
