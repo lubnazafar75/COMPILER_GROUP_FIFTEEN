@@ -19,6 +19,7 @@ import compiler.vm.VmProgram;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,7 +42,14 @@ public final class Main {
         System.exit(run(args, System.out, System.err));
     }
 
+    /** The three-argument form: the program reads from standard input. */
     public static int run(String[] args, PrintStream out, PrintStream err) {
+        return run(args, out, err,
+                new InputStreamReader(System.in, StandardCharsets.UTF_8));
+    }
+
+    /** Separated so tests can supply the program's input. */
+    public static int run(String[] args, PrintStream out, PrintStream err, Reader in) {
 
         if (args.length != 2 || !MODES.contains(args[0])) {
             printUsage(err);
@@ -135,11 +143,7 @@ public final class Main {
         // Phase 4: program execution
         if (mode.equals("--run")) {
             try {
-                Backend.run(
-                        ir,
-                        out,
-                        new InputStreamReader(System.in, StandardCharsets.UTF_8)
-                );
+                Backend.run(ir, out, in);
                 return OK;
             } catch (RuntimeException e) {
                 err.println("Runtime error: " + e.getMessage());
