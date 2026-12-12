@@ -73,4 +73,44 @@ class ConstantFolderTest {
                 after(folder,
                         IrInstruction.binary(IrOp.ADD, "t1", "\"a\"", "\"b\"")));
     }
+
+    @Test
+    void aNameIsNotAConstantSoNothingIsFolded() {
+        assertTrue(unchangedBy(folder,
+                IrInstruction.binary(IrOp.ADD, "t1", "a", "3")));
+
+        assertTrue(unchangedBy(folder,
+                IrInstruction.binary(IrOp.ADD, "t1", "2", "b")));
+
+        assertTrue(unchangedBy(folder,
+                IrInstruction.unary(IrOp.NEG, "t1", "x")));
+    }
+
+    @Test
+    void divisionByZeroIsLeftToFailAtRunTime() {
+        assertTrue(unchangedBy(folder,
+                        IrInstruction.binary(IrOp.DIV, "t1", "1", "0")),
+                "the program is supposed to fail when it runs, not when it compiles");
+
+        assertTrue(unchangedBy(folder,
+                IrInstruction.binary(IrOp.MOD, "t1", "1", "0")));
+    }
+
+    @Test
+    void comparisonsAreNotFoldedBecauseTheAnswerIsABool() {
+        assertTrue(unchangedBy(folder,
+                IrInstruction.binary(IrOp.LT, "t1", "1", "2")));
+
+        assertTrue(unchangedBy(folder,
+                IrInstruction.binary(IrOp.EQ, "t1", "1", "1")));
+
+        assertTrue(unchangedBy(folder,
+                IrInstruction.unary(IrOp.NOT, "t1", "x")));
+    }
+
+    @Test
+    void mixingAStringAndANumberIsNotFolded() {
+        assertTrue(unchangedBy(folder,
+                IrInstruction.binary(IrOp.ADD, "t1", "\"a\"", "2")));
+    }
 }
