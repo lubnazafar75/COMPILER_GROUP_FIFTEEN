@@ -91,8 +91,42 @@ public final class ConstantFolder implements Optimization {
     }
 
     /** Only the five arithmetic operations; comparisons produce bools. */
+
     private static String arithmetic(IrOp op, String left, String right) {
-        return null;
+        boolean wholeNumbers =
+                Operands.isInteger(left) && Operands.isInteger(right);
+
+        if ((op == IrOp.DIV || op == IrOp.MOD)
+                && Operands.asDouble(right) == 0) {
+            return null;
+        }
+
+        if (wholeNumbers) {
+            long a = Operands.asLong(left);
+            long b = Operands.asLong(right);
+
+            switch (op) {
+                case ADD: return Operands.number(a + b);
+                case SUB: return Operands.number(a - b);
+                case MUL: return Operands.number(a * b);
+                case DIV: return Operands.number(a / b);
+                case MOD: return Operands.number(a % b);
+                default: return null;
+            }
+        }
+
+        double a = Operands.asDouble(left);
+        double b = Operands.asDouble(right);
+
+        switch (op) {
+            case ADD: return Operands.number(a + b);
+            case SUB: return Operands.number(a - b);
+            case MUL: return Operands.number(a * b);
+            case DIV: return Operands.number(a / b);
+            case MOD: return Operands.number(a % b);
+            default: return null;
+        }
     }
+
 
 }
