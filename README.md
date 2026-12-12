@@ -27,7 +27,7 @@ Term project (Group 15): a compiler for the class mini language, built in five p
 | 2 | Parser (syntax analysis) | Done | 8 Nov 2026 |
 | 3 | Semantic analysis / IR | Done | 22 Nov 2026 |
 | 4 | Code generation | Done | 6 Dec 2026 |
-| 5 | Optimizer + final demo | Not started | 13 Dec 2026 |
+| 5 | Optimizer + final demo | In progress | 13 Dec 2026 |
 
 ---
 
@@ -276,3 +276,4 @@ docs/                         Phase documentation
 | Lubna Zafar | 0167 | Tests part B, docs | `ParserErrorTest`, `syntax_errors.mini` | `IrBuilder`, `SemanticErrorTest`; merges into `draft` |
 | Baria Mahmood | 0169 | `TokenPrinter` | Statement nodes, `AstPrinter` | `SymbolTable`, `IrPrinter` |
 | Oliver Sedinam Agbenyadzi | 0170 | `TestUtil`, samples | Syntax error classes, `ParserTestUtil` | Semantic error classes, `SemanticTestUtil` |
+
