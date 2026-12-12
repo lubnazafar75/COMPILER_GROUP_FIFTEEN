@@ -3,7 +3,7 @@
 Group Members 
 1. philipessel177-ctr : PS/CSC/23/0157
 2. kwadwofokuo88 : PS/CSC/23/0158
-3. michael-addo-0x : PS/CSC/23/0159
+3. michael-addo-0x1 : PS/CSC/23/0159
 4. Alexxes : PS/CSC/23/0160
 5. LightenStar13 : PS/CSC/23/0161
 6. egminejames5-creat : PS/CSC/23/0163
@@ -26,7 +26,7 @@ Term project (Group 15): a compiler for the class mini language, built in five p
 | 1 | Scanner (lexical analysis) | Done | 25 Oct 2026 |
 | 2 | Parser (syntax analysis) | Done | 8 Nov 2026 |
 | 3 | Semantic analysis / IR | Done | 22 Nov 2026 |
-| 4 | Code generation | Not started | 6 Dec 2026 |
+| 4 | Code generation | Done | 6 Dec 2026 |
 | 5 | Optimizer + final demo | Not started | 13 Dec 2026 |
 
 ---
