@@ -56,7 +56,43 @@ public final class ConstantFolder implements Optimization {
      * The constant this instruction always produces, or null if it cannot
      * be worked out at compile time.
      */
+
     public static String fold(IrInstruction instruction) {
+        IrOp op = instruction.op();
+
+        if (op == IrOp.NEG && Operands.isNumber(instruction.left())) {
+            String value = instruction.left();
+
+            return Operands.isInteger(value)
+                    ? Operands.number(-Operands.asLong(value))
+                    : Operands.number(-Operands.asDouble(value));
+        }
+
+        if (!op.isBinary()) {
+            return null;
+        }
+
+        String left = instruction.left();
+        String right = instruction.right();
+
+        if (op == IrOp.ADD
+                && Operands.isStringLiteral(left)
+                && Operands.isStringLiteral(right)) {
+
+            return Operands.quote(
+                    Operands.textOf(left) + Operands.textOf(right));
+        }
+
+        if (!Operands.isNumber(left) || !Operands.isNumber(right)) {
+            return null;
+        }
+
+        return arithmetic(op, left, right);
+    }
+
+    /** Only the five arithmetic operations; comparisons produce bools. */
+    private static String arithmetic(IrOp op, String left, String right) {
         return null;
     }
+
 }
