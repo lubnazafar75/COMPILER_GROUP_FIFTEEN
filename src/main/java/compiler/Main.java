@@ -8,6 +8,7 @@ import compiler.ir.IrGenerator;
 import compiler.ir.IrProgram;
 import compiler.lexer.Lexer;
 import compiler.lexer.Token;
+import compiler.opt.Optimizer;
 import compiler.parser.Parser;
 import compiler.semantic.SemanticAnalyzer;
 import compiler.util.AsmPrinter;
@@ -36,7 +37,7 @@ public final class Main {
     public static final int RUNTIME_ERROR = 6;
 
     private static final List<String> MODES =
-            List.of("--tokens", "--ast", "--check", "--ir", "--asm", "--run");
+            List.of("--tokens", "--ast", "--check", "--ir", "--opt", "--asm", "--run");
 
     public static void main(String[] args) {
         System.exit(run(args, System.out, System.err));
@@ -131,6 +132,22 @@ public final class Main {
             return OK;
         }
 
+        // Phase 5: optimize the three-address code.
+        if (mode.equals("--opt")) {
+            Optimizer optimizer = new Optimizer();
+            IrProgram better = optimizer.optimize(ir);
+
+            out.println();
+            out.println("--- before ---");
+            out.print(IrPrinter.print(ir));
+            out.println();
+            out.println("--- after ---");
+            out.print(IrPrinter.print(better));
+            out.println();
+            out.print(optimizer.getReport());
+            return OK;
+        }
+
         // Phase 4: assembly output
         if (mode.equals("--asm")) {
             VmProgram machineCode = Backend.compile(ir);
@@ -179,6 +196,7 @@ public final class Main {
         err.println("       java -jar compiler-group-fifteen.jar --ast    <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --check  <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --ir     <file.mini>");
+        err.println("       java -jar compiler-group-fifteen.jar --opt    <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --asm    <file.mini>");
         err.println("       java -jar compiler-group-fifteen.jar --run    <file.mini>");
     }

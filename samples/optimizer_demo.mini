@@ -1,0 +1,34 @@
+// optimizer_demo.mini - written so that every optimization pass has
+// something to do. Run it with --opt to see the before and after.
+//
+//   base = 2 * 3          constant folding: worked out at compile time
+//   total = base + 0      algebraic rule: adding zero changes nothing
+//   unused = 99           dead code: nothing ever reads it
+//   after the return      jump optimization: code nothing can ever reach
+//
+// The program still does exactly the same thing afterwards. That is the
+// whole point: an optimizer that changes the answer is a bug, not an
+// optimization.
+
+int base = 2 * 3;
+int total = base + 0;
+int unused = 99;
+
+int step = 1;
+int count = 0;
+
+while (count < total && total > 0) {
+    count = count + step * 1;
+    print count;
+}
+
+if (total > 5) {
+    print "total is big";
+} else {
+    print "total is small";
+}
+
+return total;
+
+// Nothing below this line can ever run: jump optimization removes it.
+print "this line can never run";
