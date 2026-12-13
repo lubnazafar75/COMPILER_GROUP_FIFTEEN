@@ -243,6 +243,4 @@ docs/                         Phase documentation and the demo script
 | Baria Mahmood | 0169 | `TokenPrinter` | Statement nodes, `AstPrinter` | `SymbolTable`, `IrPrinter` | `Value` | `ConstantFolder` |
 | Oliver Sedinam Agbenyadzi | 0170 | `TestUtil`, samples | Syntax error classes | Semantic error classes | `VmException`, test helpers | `AlgebraicSimplifier` |
 
-## Use of AI assistance
 
-This project was developed with the help of an AI assistant (Claude). Commits that used it are tagged `[AI: Claude-assisted]` in the commit message. Each member is responsible for understanding and being able to explain the code committed under their name.
