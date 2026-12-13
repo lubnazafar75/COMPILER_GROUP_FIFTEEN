@@ -15,11 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Phase 5 tests: removing work whose answer nobody reads.
- *
- * Owner: Osei Yeboah (0158)
- */
 class DeadCodeEliminatorTest {
 
     private final DeadCodeEliminator eliminator = new DeadCodeEliminator();
@@ -70,8 +65,6 @@ class DeadCodeEliminatorTest {
 
     @Test
     void aVariableReadOnlyByABackwardJumpStays() {
-        // n is written at the bottom of the loop and read at the top. If the
-        // pass only looked FORWARD it would wrongly delete the write.
         assertTrue(unchangedBy(eliminator,
                 IrInstruction.label("L1"),
                 IrInstruction.print("n"),
